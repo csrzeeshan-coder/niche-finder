@@ -1,0 +1,15 @@
+{
+  "channels_wanted": 15,
+  "channel_age_days_min": 30,
+  "channel_age_days_max": 153,
+  "subscribers_min": 1000,
+  "subscribers_max": 5000,
+  "daily_views_min": 5000,
+  "hit_videos_min": 3,
+  "hit_video_views": 5000,
+  "viral_times_normal": 3,
+  "long_video_seconds": 181,
+  "searches_per_day": 90,
+  "ai_checks_per_day": 12,
+  "regions": ["US", "GB", "CA", "IE"]
+}
