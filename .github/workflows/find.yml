@@ -1,0 +1,40 @@
+name: Find niches
+
+on:
+  workflow_dispatch:
+    inputs:
+      reset:
+        description: "Purani list mita kar nayi talash shuru karein"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "37 8 * * *"     # roz 13:37 Pakistan time, YouTube ki free limit naye siray se shuru hone ke baad
+
+permissions:
+  contents: write
+
+concurrency:
+  group: niches
+
+jobs:
+  find:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.11" }
+      - run: pip install requests==2.34.2
+      - run: python agent/find.py
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODELS: ${{ vars.GEMINI_MODELS }}
+          RESET: ${{ inputs.reset }}
+      - name: Save report
+        run: |
+          git config user.name "niche-finder"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in REPORT.md channels.csv data; do if [ -e "$f" ]; then git add "$f"; fi; done
+          git diff --cached --quiet || (git commit -qm "Niche report" && git push)
+          if [ -f REPORT.md ]; then head -c 900000 REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
